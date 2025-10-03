@@ -75,10 +75,59 @@ const findNearestLocation = async (latitude, longitude) => {
   return nearestLocation;
 };
 
+// Function to find nearest cities
+const findNearestCities = async (latitude, longitude, maxDistance = 100000) => { // distance in meters
+  try {
+    const result = await prismaClient.city.aggregateRaw({
+      pipeline: [
+        {
+          $geoNear: {
+            "near" : {
+              "type" : "Point",
+              "coordinates" : [
+                112.7419,
+                -7.2484
+              ]
+            },
+            "distanceField" : "distance",
+            "maxDistance" : maxDistance,
+            "spherical" : true
+          }
+        },
+        {
+          $limit: 5 // Limit to 5 nearest cities
+        }
+      ]
+    });
+
+    // Transform the result array
+    const formattedResult = result.map((item) => {
+      const { _id, provinceId, ...cityWithoutId } = item; // Destructure to remove _id
+      return {
+        // Extract the string value from the $oid object
+        city: {
+          id: _id.$oid,
+          ...cityWithoutId,
+        },
+        province: {
+          id: provinceId.$oid,
+        },
+      };
+    });
+
+    // Return the result array (format may vary depending on MongoDB version)
+    return formattedResult[0] || [];
+  } catch (error) {
+    console.error("Error finding nearest cities:", error);
+    throw error;
+  }
+};
+
 module.exports = {
   getProvinces,
   getCity,
   getProvince,
   findNearestLocation,
   getCities,
+  findNearestCities,
 };

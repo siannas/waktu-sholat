@@ -57,7 +57,11 @@ const getPrayer = async ({
     );
   }
 
-  const nearestLocation = await locationService.findNearestLocation(
+  // const nearestLocation = await locationService.findNearestLocation(
+  //   latitude,
+  //   longitude
+  // );
+  const nearestLocation = await locationService.findNearestCities(
     latitude,
     longitude
   );

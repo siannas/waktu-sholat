@@ -2,6 +2,7 @@ const path = require("path");
 const fs = require("fs/promises");
 const prismaClient = require("../utils/prismaClient");
 const provinces = require("../data/refactored/list.json");
+const { createGeospatialIndex } = require("./createGeospatialIndex");
 const createProvinces = async () => {
   const provs = provinces.flatMap(({ cities, ...province }) => province);
   await prismaClient.province.createMany({
@@ -10,14 +11,14 @@ const createProvinces = async () => {
 };
 
 const createCities = async () => {
-  provinces.forEach(async (province) => {
+  for (const province of provinces) {
     const provinceInDb = await prismaClient.province.findUnique({
       where: {
         slug: province.slug,
       },
     });
 
-    province.cities.forEach(async (city) => {
+    for (const city of province.cities) {
       await prismaClient.city.create({
         data: {
           ...city,
@@ -26,10 +27,15 @@ const createCities = async () => {
             latitude: city.coordinate.latitude,
             longitude: city.coordinate.longitude,
           },
+          // Add geospatial data in GeoJSON format for MongoDB
+          location: {
+            type: "Point",
+            coordinates: [city.coordinate.longitude, city.coordinate.latitude], // [longitude, latitude] format for GeoJSON
+          }
         },
       });
-    });
-  });
+    }
+  }
 };
 
 const createPrayersTimes = async () => {
@@ -71,6 +77,7 @@ const toMongo = async () => {
   await createProvinces();
   await createCities();
   await createPrayersTimes();
+  await createGeospatialIndex();
 };
 
 toMongo();

@@ -31,6 +31,9 @@ model City {
   provinceId    String      @db.ObjectId
   coordinate    Coordinate
   prayers       Prayer[]
+  
+  // MongoDB-specific geospatial field
+  location      Json?       @map("location")
 }
 
 type Time {

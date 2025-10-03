@@ -1,4 +1,5 @@
-const { PrismaClientKnownRequestError } = require("@prisma/client/runtime");
+//const { PrismaClientKnownRequestError } = require("@prisma/client/runtime");
+const { Prisma } = require('@prisma/client');
 const config = require("../config/config");
 const logger = require("../config/logger");
 const ApiError = require("../utils/ApiError");
@@ -8,7 +9,7 @@ const errorConverter = (err, req, res, next) => {
   let error = err;
 
   if (!(error instanceof ApiError)) {
-    if (error instanceof PrismaClientKnownRequestError) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
       error = new ApiError(
         httpStatusCode.BAD_REQUEST,
         error.meta.message,
